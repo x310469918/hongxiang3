@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2b2118">
+<title>洪香 · 佛香日用品自助点单</title>
+<style>
+:root{
+  --bg:#f7f1e6; --bg2:#efe4d0; --ink:#3b2d1d; --ink2:#7a6a52;
+  --gold:#b7791f; --gold2:#8c5a12; --line:#e5d9c3; --card:#fffdf8;
+  --dark:#2b2118; --dark2:#453420; --danger:#b03a2e; --ok:#3d7a4a;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+  color:var(--ink); min-height:100vh; padding-bottom:110px;
+}
+.serif{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:15px;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#b3a68e}
+
+/* ===== 容器 ===== */
+.app{max-width:520px;margin:0 auto;padding:0 12px}
+
+/* ===== 品牌头 ===== */
+.hero{
+  position:relative;overflow:hidden;border-radius:0 0 26px 26px;
+  background:linear-gradient(165deg,#241b12 0%,#3a2b1b 55%,#4d3a22 100%);
+  color:#f3e7d0;padding:34px 22px 30px;text-align:center;
+  box-shadow:0 6px 24px rgba(43,33,24,.25);
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120px 60px at 80% 12%,rgba(232,163,61,.22),transparent 70%),
+             radial-gradient(90px 40px at 15% 20%,rgba(232,163,61,.12),transparent 70%);
+}
+.hero .smoke{position:absolute;top:12px;right:22px;opacity:.85;animation:drift 5s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.hero .brand{display:flex;align-items:center;justify-content:center;gap:12px}
+.hero .brand .name{font-size:40px;letter-spacing:14px;font-weight:700;text-shadow:0 2px 12px rgba(232,163,61,.35)}
+.hero .slogan{margin-top:10px;font-size:13px;letter-spacing:6px;color:#d8c6a4}
+.hero .notice{
+  margin:16px auto 0;max-width:320px;font-size:12.5px;line-height:1.7;color:#ecd9b6;
+  background:rgba(255,255,255,.06);border:1px solid rgba(232,163,61,.25);
+  border-radius:10px;padding:8px 14px;
+}
+
+/* ===== 分类页签 ===== */
+.tabs{
+  position:sticky;top:0;z-index:30;display:flex;gap:8px;overflow-x:auto;
+  padding:14px 4px 12px;margin:0 -12px 4px;scrollbar-width:none;
+  background:linear-gradient(180deg,var(--bg2) 80%,rgba(239,228,208,0));
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;padding:8px 18px;border-radius:999px;font-size:14px;color:var(--ink2);
+  background:#fffdf8;border:1px solid var(--line);transition:all .2s;
+  box-shadow:0 2px 6px rgba(59,45,29,.05);
+}
+.tab.on{background:linear-gradient(135deg,#b7791f,#8c5a12);color:#fff;border-color:#8c5a12;font-weight:600}
+.tab .cnt{font-size:11px;opacity:.75;margin-left:3px}
+
+/* ===== 商品卡片 ===== */
+.items{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.item{
+  display:flex;align-items:center;gap:14px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:14px;
+  box-shadow:0 3px 10px rgba(59,45,29,.06);
+}
+.item .pic{
+  width:58px;height:58px;flex:0 0 58px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;font-size:30px;
+  background:linear-gradient(140deg,#f6ecd9,#ead9ba);
+}
+.item .info{flex:1;min-width:0}
+.item .info .nm{font-size:15.5px;font-weight:600}
+.item .info .sp{font-size:12px;color:var(--ink2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .info .off{display:inline-block;margin-top:4px;font-size:10.5px;color:#fff;background:#b03a2e;border-radius:4px;padding:1px 6px}
+.item .right{text-align:right;flex:0 0 auto}
+.item .price{font-size:17px;font-weight:700;color:var(--gold);white-space:nowrap}
+.item .price i{font-style:normal;font-size:11px;margin-right:1px}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:8px;justify-content:flex-end}
+.stepper button{
+  width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;
+  background:var(--card);border:1.5px solid var(--gold);color:var(--gold);
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.stepper button:active{transform:scale(.9);background:var(--gold);color:#fff}
+.stepper .qty{font-size:16px;font-weight:600;min-width:18px;text-align:center}
+.item.off .pic{filter:grayscale(.9);opacity:.55}
+.item.off .info{opacity:.55}
+.item.off .stepper{opacity:.4;pointer-events:none}
+
+/* ===== 空态 ===== */
+.empty{text-align:center;padding:56px 0;color:var(--ink2)}
+.empty .big{font-size:46px;margin-bottom:12px}
+.empty p{font-size:13px;letter-spacing:2px}
+
+/* ===== 底部购物车栏 ===== */
+.cartbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(247,241,230,.0),rgba(247,241,230,.9) 30%);
+}
+.cartbar .inner{
+  max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;
+  background:var(--dark);color:#f3e7d0;border-radius:999px;padding:10px 10px 10px 18px;
+  box-shadow:0 8px 24px rgba(43,33,24,.35);
+}
+.cartbar .sum{flex:1;font-size:13px;line-height:1.35}
+.cartbar .sum b{font-size:18px;color:#f0b95c;margin-left:6px}
+.cartbar .cnt-badge{
+  position:relative;width:30px;height:30px;border-radius:50%;background:#f0b95c;color:#2b2118;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;
+}
+.cartbar .go{
+  background:linear-gradient(135deg,#e0a83c,#b7791f);color:#fff;font-weight:700;font-size:14px;
+  padding:10px 22px;border-radius:999px;letter-spacing:2px;box-shadow:0 4px 12px rgba(183,121,31,.4);
+}
+.cartbar .go:active{transform:scale(.96)}
+
+/* ===== 抽屉（购物车） ===== */
+.sheet-mask{position:fixed;inset:0;background:rgba(30,22,14,.5);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-mask.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:51;background:var(--card);
+  border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);
+  max-height:78vh;display:flex;flex-direction:column;
+}
+.sheet.show{transform:translateY(0)}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px}
+.sheet .hd .t{font-size:17px;font-weight:700;letter-spacing:2px}
+.sheet .hd .clr{font-size:12.5px;color:var(--danger)}
+.sheet .body{overflow-y:auto;padding:0 20px}
+.cart-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.cart-row .nm{flex:1;font-size:14.5px}
+.cart-row .nm small{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px}
+.cart-row .amt{font-size:15px;font-weight:700;color:var(--gold)}
+.cart-row .stepper{margin:0}
+.sheet .ft{
+  padding:14px 20px calc(18px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);
+}
+.sheet .ft .total{flex:1;font-size:13px;color:var(--ink2)}
+.sheet .ft .total b{font-size:20px;color:var(--gold)}
+.sheet .ft .btn{
+  background:linear-gradient(135deg,#e0a83c,#b7791f);color:#fff;font-size:15px;font-weight:700;
+  padding:12px 26px;border-radius:999px;letter-spacing:3px;
+}
+.btn{transition:transform .12s}
+.btn:active{transform:scale(.96)}
+
+/* ===== 结算页 ===== */
+.page{display:none;animation:fade .3s ease}
+.page.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pg-head{
+  display:flex;align-items:center;gap:10px;padding:18px 4px 14px;
+}
+.pg-head .back{
+  width:34px;height:34px;border-radius:50%;background:#fffdf8;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ink2);
+}
+.pg-head .t{font-size:19px;font-weight:700;letter-spacing:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 10px rgba(59,45,29,.05)}
+.card .tt{font-size:13px;color:var(--ink2);letter-spacing:2px;margin-bottom:12px;display:flex;justify-content:space-between}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:6px;letter-spacing:1px}
+.field input,.field textarea,.field select{
+  width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  background:#fbf7ee;outline:none;transition:border .2s;
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold);background:#fff}
+.field textarea{resize:vertical;min-height:64px}
+.summary-row{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;color:var(--ink)}
+.summary-row.total{border-top:1px dashed var(--line);margin-top:6px;padding-top:12px;font-weight:700;font-size:16px}
+.summary-row.total .v{color:var(--gold)}
+
+/* 订单结果 */
+.order-card{background:linear-gradient(165deg,#2b2118,#453420);color:#f3e7d0;border-radius:16px;padding:18px;margin-bottom:14px}
+.order-card .pre{
+  font-family:"PingFang SC","Microsoft YaHei",monospace;font-size:13px;line-height:1.85;
+  white-space:pre-wrap;word-break:break-all;background:rgba(255,255,255,.05);
+  border:1px solid rgba(232,163,61,.2);border-radius:10px;padding:12px;max-height:280px;overflow-y:auto;
+}
+.wechat-tip{
+  background:#fff8e8;border:1px solid #ecd9a8;border-radius:12px;padding:12px 14px;font-size:13px;color:#7a5a1e;line-height:1.8;
+}
+.big-btn{
+  display:block;width:100%;text-align:center;border-radius:999px;padding:14px;font-size:16px;font-weight:700;
+  letter-spacing:4px;margin-bottom:10px;
+}
+.big-btn.primary{background:linear-gradient(135deg,#e0a83c,#b7791f);color:#fff;box-shadow:0 6px 16px rgba(183,121,31,.35)}
+.big-btn.ghost{background:#fffdf8;border:1.5px solid var(--gold);color:var(--gold2)}
+.big-btn.wechat{background:#07c160;color:#fff;box-shadow:0 6px 16px rgba(7,193,96,.3)}
+.muted{font-size:12px;color:var(--ink2);text-align:center;line-height:1.7;margin-top:8px}
+
+/* ===== 后台 ===== */
+.admin-bar{
+  position:sticky;top:0;z-index:30;background:var(--dark);color:#f3e7d0;
+  display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:0 0 16px 16px;
+}
+.admin-bar .t{font-weight:700;letter-spacing:2px;font-size:15px;flex:1}
+.admin-bar button{
+  font-size:12.5px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);color:#f3e7d0;
+  border:1px solid rgba(255,255,255,.18);
+}
+.admin-tabs{display:flex;gap:8px;padding:14px 0}
+.admin-tabs button{
+  flex:1;padding:10px 0;border-radius:10px;background:#fffdf8;border:1px solid var(--line);
+  font-size:13.5px;color:var(--ink2);
+}
+.admin-tabs button.on{background:linear-gradient(135deg,#b7791f,#8c5a12);color:#fff;border-color:#8c5a12;font-weight:600}
+.adm-item{
+  display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:12px;margin-bottom:10px;
+}
+.adm-item .pic{width:44px;height:44px;flex:0 0 44px;border-radius:10px;background:#f6ecd9;display:flex;align-items:center;justify-content:center;font-size:22px}
+.adm-item .f1{flex:1;min-width:0}
+.adm-item .f1 input,.adm-item .f1 select{
+  width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fbf7ee;font-size:13.5px;margin-bottom:5px;
+}
+.adm-item .f1 input:focus,.adm-item .f1 select:focus{outline:none;border-color:var(--gold)}
+.adm-item .ops{display:flex;flex-direction:column;gap:6px;align-items:center}
+.adm-item .ops button{font-size:11.5px;color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff}
+.adm-item .ops button.del{color:var(--danger);border-color:#e8c4bf}
+.switch{width:40px;height:22px;border-radius:999px;background:#d8cdb8;position:relative;transition:background .2s;flex:0 0 40px}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch.on{background:var(--ok)}
+.switch.on::after{left:20px}
+.small-btn{
+  border:1px solid var(--line);background:#fffdf8;border-radius:10px;padding:9px 14px;font-size:13px;color:var(--ink2);
+}
+.small-btn.gold{color:var(--gold2);border-color:var(--gold)}
+.small-btn.danger{color:var(--danger);border-color:#e8c4bf}
+.qr-wrap{display:flex;flex-direction:column;align-items:center;padding:10px 0}
+.qr-wrap #qrBox{background:#fff;padding:10px;border-radius:12px;border:1px solid var(--line);line-height:0;box-shadow:0 3px 10px rgba(59,45,29,.08)}
+.qr-wrap #qrBox svg{width:240px;height:240px;display:block}
+.qr-hint{font-size:12px;color:var(--ink2);line-height:1.8;text-align:center;margin-top:12px}
+
+/* 弹窗 */
+.modal-mask{position:fixed;inset:0;background:rgba(30,22,14,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal{background:var(--card);border-radius:18px;padding:22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal .ico{font-size:40px;margin-bottom:10px}
+.modal .txt{font-size:14.5px;line-height:1.8;color:var(--ink)}
+.modal .row{display:flex;gap:10px;margin-top:18px}
+.modal .row button{flex:1;padding:11px;border-radius:999px;font-size:14px;font-weight:600}
+.modal .row .ok{background:linear-gradient(135deg,#e0a83c,#b7791f);color:#fff}
+.modal .row .no{background:#f1e9d8;color:var(--ink2)}
+
+.footer-note{text-align:center;padding:26px 0 10px;font-size:11.5px;color:#a6957c;letter-spacing:1px}
+.footer-note a{color:inherit;text-decoration:none;border-bottom:1px dashed #c9b896}
+.toast{
+  position:fixed;left:50%;top:46%;transform:translate(-50%,-50%) scale(.9);z-index:80;
+  background:rgba(30,22,14,.92);color:#f3e7d0;padding:14px 26px;border-radius:12px;
+  font-size:14.5px;letter-spacing:1px;opacity:0;pointer-events:none;transition:all .25s;text-align:center;max-width:78vw;
+}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.lock-box{max-width:320px;margin:60px auto;text-align:center}
+.lock-box .ico{font-size:52px;margin-bottom:14px}
+.lock-box input{
+  width:100%;text-align:center;font-size:22px;letter-spacing:8px;border:1px solid var(--line);
+  border-radius:12px;padding:14px;background:#fffdf8;margin:16px 0;
+}
+@media (min-width:600px){ .app{padding:0 16px} }
+
+/* ===== 配送方式 ===== */
+.mode-select{display:flex;gap:10px}
+.mode{
+  flex:1;text-align:center;padding:12px 6px;border-radius:12px;border:1.5px solid var(--line);
+  background:#fbf7ee;font-size:14px;color:var(--ink2);transition:all .2s;user-select:none;
+}
+.mode .ic{font-size:22px;display:block;margin-bottom:4px}
+.mode.on{
+  border-color:var(--gold);background:linear-gradient(135deg,#fdf6e3,#f7e8c8);color:var(--gold2);font-weight:700;
+  box-shadow:0 3px 10px rgba(183,121,31,.15);
+}
+.pick-tip{
+  margin-top:10px;font-size:12.5px;color:#7a5a1e;background:#fff8e8;border:1px dashed #ecd9a8;
+  border-radius:10px;padding:8px 12px;line-height:1.7;
+}
+
+/* ===== 商品图片 ===== */
+.item .pic img,.adm-item .pic img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.adm-item .pic{position:relative;cursor:pointer;overflow:hidden;flex:0 0 56px;width:56px;height:56px}
+.adm-item .pic .cam{
+  position:absolute;left:0;right:0;bottom:0;background:rgba(43,33,24,.65);color:#f3e7d0;
+  font-size:10px;padding:2px 0;text-align:center;opacity:0;transition:opacity .2s;
+}
+.adm-item .pic:hover .cam{opacity:1}
+.adm-item .pic.hot{outline:3px solid var(--gold);outline-offset:2px;background:rgba(183,121,31,.12)}
+.adm-item .pic.hot .cam{opacity:1;background:var(--gold);color:#fff}
+
+/* ===== 拖影 ===== */
+body.dragging{cursor:grabbing}
+body.dragging *{cursor:grabbing!important}
+.drag-ghost{
+  position:fixed;z-index:999;pointer-events:none;width:58px;height:58px;border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,253,248,.95),rgba(247,232,200,.95));
+  border:2.5px solid var(--gold);box-shadow:0 10px 26px rgba(183,121,31,.45),0 0 0 6px rgba(183,121,31,.15);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  transform:rotate(4deg) scale(1.05);transition:transform .15s;
+  animation:ghostFloat 1.2s ease-in-out infinite;
+}
+.drag-ghost img{width:100%;height:100%;object-fit:cover}
+.drag-ghost svg{width:70%;height:70%}
+@keyframes ghostFloat{0%,100%{transform:rotate(4deg) scale(1.05)}50%{transform:rotate(-2deg) scale(1.1)}}
+.pic .img-badge{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+</style>
+</head>
+<body>
+
+<!-- ================= 顾客端 ================= -->
+<div id="shopView" class="app">
+
+  <div class="hero">
+    <svg class="smoke" width="26" height="34" viewBox="0 0 26 34" fill="none">
+      <path d="M13 30 C11 22 15 16 12 8" stroke="#d9c9a8" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
+      <path d="M13 30 C17 24 10 18 14 10" stroke="#d9c9a8" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+    </svg>
+    <div class="brand">
+      <svg width="30" height="40" viewBox="0 0 30 40" fill="none">
+        <path d="M15 36 L15 18" stroke="#f0b95c" stroke-width="3.4" stroke-linecap="round"/>
+        <ellipse cx="15" cy="15.5" rx="2.4" ry="2.2" fill="#e8793f"/>
+        <circle cx="15" cy="11.5" r="1.3" fill="#f5c76a"/>
+        <path d="M15 40 L6 38 L6 35 L24 35 L24 38 Z" fill="#8c5a12" opacity=".85"/>
+      </svg>
+      <span class="name serif" id="shopName">洪香</span>
+    </div>
+    <div class="slogan" id="shopSlogan">佛香 · 寿金 · 灯油 · 蜡烛</div>
+    <div class="notice" id="shopNotice"></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="items" id="items"></div>
+  <div class="empty hidden" id="emptyBox"><div class="big">🪷</div><p>本类商品暂未上架</p></div>
+
+  <!-- 底部购物车 -->
+  <div class="cartbar" id="cartbar">
+    <div class="inner" onclick="openSheet()">
+      <span class="cnt-badge" id="cartCnt">0</span>
+      <div class="sum">已选 <b id="cartTotal">￥0.00</b></div>
+      <button class="go" onclick="event.stopPropagation();goCheckout()">去结算</button>
+    </div>
+  </div>
+</div>
+
+<!-- 购物车抽屉 -->
+<div class="sheet-mask" id="sheetMask" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="hd">
+    <span class="t serif">🛒 购物车</span>
+    <button class="clr" onclick="clearCart()">清空</button>
+  </div>
+  <div class="body" id="cartBody"></div>
+  <div class="ft">
+    <div class="total">合计 <b id="sheetTotal">￥0.00</b></div>
+    <button class="btn" onclick="goCheckout()">去结算</button>
+  </div>
+</div>
+
+<!-- ================= 结算页 ================= -->
+<div id="checkoutView" class="page">
+  <div class="app">
+    <div class="pg-head">
+      <button class="back" onclick="backToShop()">‹</button>
+      <span class="t serif">确认订单</span>
+    </div>
+
+    <!-- 步骤一：填地址 -->
+    <div id="stepForm">
+      <div class="card">
+        <div class="tt">🛵 取货方式</div>
+        <div class="mode-select">
+          <label class="mode on" id="modeOut" onclick="setMode('out')">
+            <span class="ic">🛵</span>外送 / 送货上门
+          </label>
+          <label class="mode" id="modePick" onclick="setMode('pick')">
+            <span class="ic">🏪</span>到店自提
+          </label>
+        </div>
+        <div class="pick-tip hidden" id="pickTip"></div>
+      </div>
+      <div class="card">
+        <div class="tt">🕊 配送信息</div>
+        <div class="field"><label>收货人姓名 *</label><input id="fName" placeholder="请输入姓名"></div>
+        <div class="field"><label>手机号码 *</label><input id="fPhone" type="tel" maxlength="11" placeholder="用于商家联系您"></div>
+        <div class="field" id="addrField"><label>配送地址 *</label><textarea id="fAddr" rows="2" placeholder="省市区 / 街道 / 门牌号"></textarea></div>
+        <div class="field"><label>备注（选填）</label><textarea id="fNote" rows="2" placeholder="例如：放门口、几点前送到…"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="tt">🪷 商品清单 <span style="font-weight:400" id="sumCount"></span></div>
+        <div id="summaryList"></div>
+        <div class="summary-row total"><span>合计</span><span class="v" id="sumTotal">￥0.00</span></div>
+      </div>
+      <button class="big-btn primary" onclick="submitOrder()">提 交 订 单</button>
+      <div class="muted">提交后生成订单文字 · 复制发送商家微信 · 线下转账付款<br>零手续费 · 无平台抽成</div>
+    </div>
+
+    <!-- 步骤二：订单结果 -->
+    <div id="stepResult" class="hidden">
+      <div class="order-card">
+        <div style="text-align:center;font-size:16px;letter-spacing:4px;margin-bottom:12px" class="serif">✅ 订单已生成</div>
+        <div class="pre" id="orderPre"></div>
+      </div>
+      <div class="wechat-tip" id="wechatTip"></div>
+      <button class="big-btn primary" onclick="copyOrder()">📋 一键复制订单</button>
+      <a class="big-btn wechat" id="wxBtn" style="display:block;text-decoration:none" href="weixin://">打开微信 · 粘贴发送</a>
+      <button class="big-btn ghost" onclick="backToShop()">继续点单</button>
+      <div class="muted">复制订单后打开微信，粘贴发送给商家，<br>商家确认后您再转账付款即可</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 商家后台 ================= -->
+<div id="adminView" class="page">
+  <div class="admin-bar">
+    <span class="t">⚙ 洪香商家后台</span>
+    <button onclick="location.hash='#shop'">返回店面</button>
+  </div>
+
+  <div id="lockBox" class="app">
+    <div class="lock-box">
+      <div class="ico">🔐</div>
+      <div style="font-size:15px;letter-spacing:2px" class="serif">商家管理入口</div>
+      <input id="pwdInput" type="password" placeholder="请输入管理密码" inputmode="numeric">
+      <button class="big-btn primary" onclick="tryUnlock()">进 入 后 台</button>
+      <div class="muted" style="margin-top:14px">默认密码 888888 · 可在「店铺设置」中修改</div>
+    </div>
+  </div>
+
+  <div id="adminPanel" class="app hidden">
+    <div class="admin-tabs">
+      <button id="tabBtn1" class="on" onclick="adminTab(1)">商品管理</button>
+      <button id="tabBtn2" onclick="adminTab(2)">店铺设置</button>
+      <button id="tabBtn3" onclick="adminTab(3)">点餐二维码</button>
+    </div>
+
+    <!-- 商品管理 -->
+    <div id="admTab1">
+      <div class="card">
+        <div class="tt">商品列表 <button class="small-btn gold" style="padding:4px 10px;font-size:12px" onclick="addItem()">＋ 新增商品</button></div>
+        <div id="admItems"></div>
+      </div>
+    </div>
+
+    <!-- 店铺设置 -->
+    <div id="admTab2" class="hidden">
+      <div class="card">
+        <div class="tt">基本信息</div>
+        <div class="field"><label>店铺名称</label><input id="sName" value="洪香"></div>
+        <div class="field"><label>店铺标语</label><input id="sSlogan" value="佛香 · 寿金 · 灯油 · 蜡烛"></div>
+        <div class="field"><label>公告（展示给顾客）</label><textarea id="sNotice" rows="2"></textarea></div>
+        <div class="field"><label>商家微信号（顾客转账/联系用）</label><input id="sWechat" placeholder="例如：hx-foxiang 或手机号"></div>
+        <div class="field"><label>配送说明（展示给顾客）</label><input id="sShip" placeholder="例如：满30元起送，配送费面议"></div>
+        <div class="field"><label>自提点位置（顾客自提时显示，如：XX路口大榕树下）</label><input id="sPickup" placeholder="例如：石码镇解放路中段路边摊位"></div>
+        <button class="big-btn primary" onclick="saveSettings()">保 存 设 置</button>
+      </div>
+      <div class="card">
+        <div class="tt">安全</div>
+        <div class="field"><label>修改管理密码（留空则不修改）</label><input id="sPwd" type="text" placeholder="请输入新密码"></div>
+        <button class="big-btn ghost" onclick="savePwd()">修改密码</button>
+      </div>
+      <div class="card">
+        <div class="tt">数据</div>
+        <button class="big-btn ghost" onclick="resetData()">恢复默认商品</button>
+        <div class="muted" style="margin-top:10px">所有数据仅保存在本浏览器中，不会上传到任何服务器。</div>
+      </div>
+    </div>
+
+    <!-- 二维码 -->
+    <div id="admTab3" class="hidden">
+      <div class="card">
+        <div class="tt">点餐二维码</div>
+        <div class="field">
+          <label>点餐页面链接（默认当前页面地址）</label>
+          <input id="qrUrl" placeholder="https://你的页面地址 或 本地文件地址">
+        </div>
+        <button class="big-btn primary" onclick="genQR()">生成二维码</button>
+        <div class="qr-wrap">
+          <div id="qrBox"></div>
+        </div>
+        <button class="big-btn ghost" onclick="downloadQR()">⬇ 下载二维码图片</button>
+        <div class="qr-hint">
+          ① 将本页面发布到免费静态托管（如 GitHub Pages / Gitee Pages / Vercel）<br>
+          ② 把托管网址填到上方，生成二维码<br>
+          ③ 打印/截图二维码，张贴在摊位或货架，顾客扫码即可自助点单<br>
+          ⚠ 若仅本地双击使用，请把本 HTML 文件发给顾客或放在店门口电脑上
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note" style="display:none" id="footNote">
+  <a href="#admin">商家入口</a> · 洪香自助点单 · 免费无抽成
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 确认弹窗 -->
+<div class="modal-mask hidden" id="modalMask">
+  <div class="modal">
+    <div class="ico" id="mIco">❓</div>
+    <div class="txt" id="mTxt"></div>
+    <div class="row">
+      <button class="no" id="mNo">取消</button>
+      <button class="ok" id="mOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 二维码库（内联，离线可用） ================= */
+var QRCode=function(t){"use strict";function R(){return void 0!==a}var a,O=[0,26,44,70,100,134,172,196,242,292,346,404,466,532,581,655,733,815,901,991,1085,1156,1258,1364,1474,1588,1706,1828,1921,2051,2185,2323,2465,2611,2761,2876,3034,3196,3362,3532,3706],Q=function(t){if(!t)throw new Error('"version" cannot be null or undefined');if(t<1||40<t)throw new Error('"version" should be in range from 1 to 40');return 4*t+17},n=function(t){for(var e=0;0!==t;)e++,t>>>=1;return e};function e(t,e){return t(e={exports:{}},e.exports),e.exports}var g=e(function(t,n){n.L={bit:1},n.M={bit:0},n.Q={bit:3},n.H={bit:2},n.isValid=function(t){return t&&void 0!==t.bit&&0<=t.bit&&t.bit<4},n.from=function(t,e){if(n.isValid(t))return t;try{var r=t;if("string"!=typeof r)throw new Error("Param is not a string");switch(r.toLowerCase()){case"l":case"low":return n.L;case"m":case"medium":return n.M;case"q":case"quartile":return n.Q;case"h":case"high":return n.H;default:throw new Error("Unknown EC Level: "+r)}return}catch(t){return e}}});function T(){this.buffer=[],this.length=0}g.L,g.M,g.Q,g.H,g.isValid,T.prototype={get:function(t){var e=Math.floor(t/8);return 1==(this.buffer[e]>>>7-t%8&1)},put:function(t,e){for(var r=0;r<e;r++)this.putBit(1==(t>>>e-r-1&1))},getLengthInBits:function(){return this.length},putBit:function(t){var e=Math.floor(this.length/8);this.buffer.length<=e&&this.buffer.push(0),t&&(this.buffer[e]|=128>>>this.length%8),this.length++}};var W=T;function r(t){if(!t||t<1)throw new Error("BitMatrix size must be defined and greater than 0");this.size=t,this.data=new Uint8Array(t*t),this.reservedBit=new Uint8Array(t*t)}r.prototype.set=function(t,e,r,n){t=t*this.size+e;this.data[t]=r,n&&(this.reservedBit[t]=!0)},r.prototype.get=function(t,e){return this.data[t*this.size+e]},r.prototype.xor=function(t,e,r){this.data[t*this.size+e]^=r},r.prototype.isReserved=function(t,e){return this.reservedBit[t*this.size+e]};for(var G=r,V=e(function(t,i){var a=Q;i.getRowColCoords=function(t){if(1===t)return[];for(var e=Math.floor(t/7)+2,t=a(t),r=145===t?26:2*Math.ceil((t-13)/(2*e-2)),n=[t-7],o=1;o<e-1;o++)n[o]=n[o-1]-r;return n.push(6),n.reverse()},i.getPositions=function(t){for(var e=[],r=i.getRowColCoords(t),n=r.length,o=0;o<n;o++)for(var a=0;a<n;a++)0===o&&0===a||0===o&&a===n-1||o===n-1&&0===a||e.push([r[o],r[a]]);return e}}),L=(V.getRowColCoords,V.getPositions,Q),tt=function(t){t=L(t);return[[0,0],[t-7,0],[0,t-7]]},q=e(function(t,u){u.Patterns={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7};u.isValid=function(t){return null!=t&&""!==t&&!isNaN(t)&&0<=t&&t<=7},u.from=function(t){return u.isValid(t)?parseInt(t,10):void 0},u.getPenaltyN1=function(t){for(var e=t.size,r=0,n=0,o=0,a=null,i=null,u=0;u<e;u++){for(var n=o=0,a=i=null,s=0;s<e;s++){var h=t.get(u,s);h===a?n++:(5<=n&&(r+=n-5+3),a=h,n=1),(h=t.get(s,u))===i?o++:(5<=o&&(r+=o-5+3),i=h,o=1)}5<=n&&(r+=n-5+3),5<=o&&(r+=o-5+3)}return r},u.getPenaltyN2=function(t){for(var e=t.size,r=0,n=0;n<e-1;n++)for(var o=0;o<e-1;o++){var a=t.get(n,o)+t.get(n,o+1)+t.get(n+1,o)+t.get(n+1,o+1);4!==a&&0!==a||r++}return 3*r},u.getPenaltyN3=function(t){for(var e=t.size,r=0,n=0,o=0,a=0;a<e;a++)for(var n=o=0,i=0;i<e;i++)n=n<<1&2047|t.get(a,i),10<=i&&(1488===n||93===n)&&r++,o=o<<1&2047|t.get(i,a),10<=i&&(1488===o||93===o)&&r++;return 40*r},u.getPenaltyN4=function(t){for(var e=0,r=t.data.length,n=0;n<r;n++)e+=t.data[n];return 10*Math.abs(Math.ceil(100*e/r/5)-10)},u.applyMask=function(t,e){for(var r=e.size,n=0;n<r;n++)for(var o=0;o<r;o++)e.isReserved(o,n)||e.xor(o,n,function(t,e,r){switch(t){case u.Patterns.PATTERN000:return(e+r)%2==0;case u.Patterns.PATTERN001:return e%2==0;case u.Patterns.PATTERN010:return r%3==0;case u.Patterns.PATTERN011:return(e+r)%3==0;case u.Patterns.PATTERN100:return(Math.floor(e/2)+Math.floor(r/3))%2==0;case u.Patterns.PATTERN101:return e*r%2+e*r%3==0;case u.Patterns.PATTERN110:return(e*r%2+e*r%3)%2==0;case u.Patterns.PATTERN111:return(e*r%3+(e+r)%2)%2==0;default:throw new Error("bad maskPattern:"+t)}}(t,o,n))},u.getBestMask=function(t,e){for(var r=Object.keys(u.Patterns).length,n=0,o=1/0,a=0;a<r;a++){e(a),u.applyMask(a,t);var i=u.getPenaltyN1(t)+u.getPenaltyN2(t)+u.getPenaltyN3(t)+u.getPenaltyN4(t);u.applyMask(a,t),i<o&&(o=i,n=a)}return n}}),o=(q.Patterns,q.isValid,q.getPenaltyN1,q.getPenaltyN2,q.getPenaltyN3,q.getPenaltyN4,q.applyMask,q.getBestMask,[1,1,1,1,1,1,1,1,1,1,2,2,1,2,2,4,1,2,4,4,2,4,4,4,2,4,6,5,2,4,6,6,2,5,8,8,4,5,8,8,4,5,8,11,4,8,10,11,4,9,12,16,4,9,16,16,6,10,12,18,6,10,17,16,6,11,16,19,6,13,18,21,7,14,21,25,8,16,20,25,8,17,23,25,9,17,23,34,9,18,25,30,10,20,27,32,12,21,29,35,12,23,34,37,12,25,34,40,13,26,35,42,14,28,38,45,15,29,40,48,16,31,43,51,17,33,45,54,18,35,48,57,19,37,51,60,19,38,53,63,20,40,56,66,21,43,59,70,22,45,62,74,24,47,65,77,25,49,68,81]),i=[7,10,13,17,10,16,22,28,15,26,36,44,20,36,52,64,26,48,72,88,36,64,96,112,40,72,108,130,48,88,132,156,60,110,160,192,72,130,192,224,80,150,224,264,96,176,260,308,104,198,288,352,120,216,320,384,132,240,360,432,144,280,408,480,168,308,448,532,180,338,504,588,196,364,546,650,224,416,600,700,224,442,644,750,252,476,690,816,270,504,750,900,300,560,810,960,312,588,870,1050,336,644,952,1110,360,700,1020,1200,390,728,1050,1260,420,784,1140,1350,450,812,1200,1440,480,868,1290,1530,510,924,1350,1620,540,980,1440,1710,570,1036,1530,1800,570,1064,1590,1890,600,1120,1680,1980,630,1204,1770,2100,660,1260,1860,2220,720,1316,1950,2310,750,1372,2040,2430],et=function(t,e){switch(e){case g.L:return o[4*(t-1)+0];case g.M:return o[4*(t-1)+1];case g.Q:return o[4*(t-1)+2];case g.H:return o[4*(t-1)+3];default:return}},j=function(t,e){switch(e){case g.L:return i[4*(t-1)+0];case g.M:return i[4*(t-1)+1];case g.Q:return i[4*(t-1)+2];case g.H:return i[4*(t-1)+3];default:return}},u=new Uint8Array(512),s=new Uint8Array(256),h=1,f=0;f<255;f++)u[f]=h,s[h]=f,256&(h<<=1)&&(h^=285);for(var c=255;c<512;c++)u[c]=u[c-255];function b(t,e){return 0===t||0===e?0:u[s[t]+s[e]]}var d=e(function(t,n){n.mul=function(t,e){for(var r=new Uint8Array(t.length+e.length-1),n=0;n<t.length;n++)for(var o=0;o<e.length;o++)r[n+o]^=b(t[n],e[o]);return r},n.mod=function(t,e){for(var r=new Uint8Array(t);0<=r.length-e.length;){for(var n=r[0],o=0;o<e.length;o++)r[o]^=b(e[o],n);for(var a=0;a<r.length&&0===r[a];)a++;r=r.slice(a)}return r},n.generateECPolynomial=function(t){for(var e=new Uint8Array([1]),r=0;r<t;r++)e=n.mul(e,new Uint8Array([1,u[r]]));return e}});function l(t){this.genPoly=void 0,this.degree=t,this.degree&&this.initialize(this.degree)}d.mul,d.mod,d.generateECPolynomial,l.prototype.initialize=function(t){this.degree=t,this.genPoly=d.generateECPolynomial(this.degree)},l.prototype.encode=function(t){if(!this.genPoly)throw new Error("Encoder not initialized");var e,r=new Uint8Array(t.length+this.degree),t=(r.set(t),d.mod(r,this.genPoly)),r=this.degree-t.length;return 0<r?((e=new Uint8Array(this.degree)).set(t,r),e):t};function p(t){return!isNaN(t)&&1<=t&&t<=40}function U(t,e){for(var r=(t=t.bit<<3|e)<<10;0<=n(r)-S;)r^=1335<<n(r)-S;return 21522^(t<<10|r)}var rt=l,v="(?:(?![A-Z0-9 $%*+\\-./:]|"+(P="(?:[u3000-u303F]|[u3040-u309F]|[u30A0-u30FF]|[uFF00-uFFEF]|[u4E00-u9FAF]|[u2605-u2606]|[u2190-u2195]|u203B|[u2010u2015u2018u2019u2025u2026u201Cu201Du2225u2260]|[u0391-u0451]|[u00A7u00A8u00B1u00B4u00D7u00F7])+".replace(/u/g,"\\u"))+")(?:.|[\r\n]))+",w=new RegExp(P,"g"),m=new RegExp("[^A-Z0-9 $%*+\\-./:]+","g"),v=new RegExp(v,"g"),E=new RegExp("[0-9]+","g"),y=new RegExp("[A-Z $%*+\\-./:]+","g"),x=new RegExp("^"+P+"$"),k=new RegExp("^[0-9]+$"),F=new RegExp("^[A-Z0-9 $%*+\\-./:]+$"),A={KANJI:w,BYTE_KANJI:m,BYTE:v,NUMERIC:E,ALPHANUMERIC:y,testKanji:function(t){return x.test(t)},testNumeric:function(t){return k.test(t)},testAlphanumeric:function(t){return F.test(t)}},$=e(function(t,n){n.NUMERIC={id:"Numeric",bit:1,ccBits:[10,12,14]},n.ALPHANUMERIC={id:"Alphanumeric",bit:2,ccBits:[9,11,13]},n.BYTE={id:"Byte",bit:4,ccBits:[8,16,16]},n.KANJI={id:"Kanji",bit:8,ccBits:[8,10,12]},n.MIXED={bit:-1},n.getCharCountIndicator=function(t,e){if(!t.ccBits)throw new Error("Invalid mode: "+t);if(p(e))return 1<=e&&e<10?t.ccBits[0]:e<27?t.ccBits[1]:t.ccBits[2];throw new Error("Invalid version: "+e)},n.getBestModeForData=function(t){return A.testNumeric(t)?n.NUMERIC:A.testAlphanumeric(t)?n.ALPHANUMERIC:A.testKanji(t)?n.KANJI:n.BYTE},n.toString=function(t){if(t&&t.id)return t.id;throw new Error("Invalid mode")},n.isValid=function(t){return t&&t.bit&&t.ccBits},n.from=function(t,e){if(n.isValid(t))return t;try{var r=t;if("string"!=typeof r)throw new Error("Param is not a string");switch(r.toLowerCase()){case"numeric":return n.NUMERIC;case"alphanumeric":return n.ALPHANUMERIC;case"kanji":return n.KANJI;case"byte":return n.BYTE;default:throw new Error("Unknown mode: "+r)}return}catch(t){return e}}}),X=($.NUMERIC,$.ALPHANUMERIC,$.BYTE,$.KANJI,$.MIXED,$.getCharCountIndicator,$.getBestModeForData,$.isValid,e(function(t,f){var r=n(7973);function c(t,e){return $.getCharCountIndicator(t,e)+4}f.from=function(t,e){return p(t)?parseInt(t,10):e},f.getCapacity=function(t,e,r){if(!p(t))throw new Error("Invalid QR Code version");void 0===r&&(r=$.BYTE);e=8*(O[t]-j(t,e));if(r===$.MIXED)return e;var n=e-c(r,t);switch(r){case $.NUMERIC:return Math.floor(n/10*3);case $.ALPHANUMERIC:return Math.floor(n/11*2);case $.KANJI:return Math.floor(n/13);default:$.BYTE;return Math.floor(n/8)}},f.getBestVersionForData=function(t,e){var r,e=g.from(e,g.M);if(Array.isArray(t)){if(1<t.length){var n=t;var o=e;for(var a=1;a<=40;a++)if(function(t,r){var n=0;return t.forEach(function(t){var e=c(t.mode,r);n+=e+t.getBitsLength()}),n}(n,a)<=f.getCapacity(a,o,$.MIXED))return a;return}if(0===t.length)return 1;r=t[0]}else r=t;for(var i=r.mode,u=r.getLength(),s=e,h=1;h<=40;h++)if(u<=f.getCapacity(h,s,i))return h},f.getEncodedBits=function(t){if(!p(t)||t<7)throw new Error("Invalid QR Code version");for(var e=t<<12;0<=n(e)-r;)e^=7973<<n(e)-r;return t<<12|e}})),S=(X.getCapacity,X.getBestVersionForData,X.getEncodedBits,n(1335));function I(t){this.mode=$.NUMERIC,this.data=t.toString()}I.getBitsLength=function(t){return 10*Math.floor(t/3)+(t%3?t%3*3+1:0)},I.prototype.getLength=function(){return this.data.length},I.prototype.getBitsLength=function(){return I.getBitsLength(this.data.length)},I.prototype.write=function(t){for(var e,r,n=0;n+3<=this.data.length;n+=3)e=this.data.substr(n,3),r=parseInt(e,10),t.put(r,10);var o=this.data.length-n;0<o&&(e=this.data.substr(n),r=parseInt(e,10),t.put(r,3*o+1))};var D=I,Y=["0","1","2","3","4","5","6","7","8","9","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"," ","$","%","*","+","-",".","/",":"];function M(t){this.mode=$.ALPHANUMERIC,this.data=t}M.getBitsLength=function(t){return 11*Math.floor(t/2)+t%2*6},M.prototype.getLength=function(){return this.data.length},M.prototype.getBitsLength=function(){return M.getBitsLength(this.data.length)},M.prototype.write=function(t){for(var e=0;e+2<=this.data.length;e+=2){var r=45*Y.indexOf(this.data[e]);r+=Y.indexOf(this.data[e+1]),t.put(r,11)}this.data.length%2&&t.put(Y.indexOf(this.data[e]),6)};var _=M;function N(t){this.mode=$.BYTE,"string"==typeof t&&(t=function(t){for(var e=[],r=t.length,n=0;n<r;n++){var o,a=t.charCodeAt(n);55296<=a&&a<=56319&&n+1<r&&(56320<=(o=t.charCodeAt(n+1))&&o<=57343&&(a=1024*(a-55296)+o-56320+65536,n+=1)),a<128?e.push(a):a<2048?(e.push(a>>6|192),e.push(63&a|128)):a<55296||57344<=a&&a<65536?(e.push(a>>12|224),e.push(a>>6&63|128),e.push(63&a|128)):65536<=a&&a<=1114111?(e.push(a>>18|240),e.push(a>>12&63|128),e.push(a>>6&63|128),e.push(63&a|128)):e.push(239,191,189)}return new Uint8Array(e).buffer}(t)),this.data=new Uint8Array(t)}N.getBitsLength=function(t){return 8*t},N.prototype.getLength=function(){return this.data.length},N.prototype.getBitsLength=function(){return N.getBitsLength(this.data.length)},N.prototype.write=function(t){for(var e=0,r=this.data.length;e<r;e++)t.put(this.data[e],8)};var z=N;function B(t){this.mode=$.KANJI,this.data=t}B.getBitsLength=function(t){return 13*t},B.prototype.getLength=function(){return this.data.length},B.prototype.getBitsLength=function(){return B.getBitsLength(this.data.length)},B.prototype.write=function(t){for(var e=0;e<this.data.length;e++){r=this.data[e];var r=a(r);if(33088<=r&&r<=40956)r-=33088;else{if(!(57408<=r&&r<=60351))throw new Error("Invalid SJIS character: "+this.data[e]+"\nMake sure your charset is UTF-8");r-=49472}t.put(r=192*(r>>>8&255)+(255&r),13)}};var H=B,J=e(function(t){var d={single_source_shortest_paths:function(t,e,r){var n={},o={};o[e]=0;var a,i,u,s,h,f,c,g=d.PriorityQueue.make();for(g.push(e,0);!g.empty();)for(u in i=(a=g.pop()).value,s=a.cost,h=t[i]||{})h.hasOwnProperty(u)&&(f=s+h[u],c=o[u],(void 0===o[u]||f<c)&&(o[u]=f,g.push(u,f),n[u]=i));if(void 0!==r&&void 0===o[r])throw e=["Could not find a path from ",e," to ",r,"."].join(""),new Error(e);return n},extract_shortest_path_from_predecessor_list:function(t,e){for(var r=[],n=e;n;)r.push(n),n=t[n];return r.reverse(),r},find_path:function(t,e,r){t=d.single_source_shortest_paths(t,e,r);return d.extract_shortest_path_from_predecessor_list(t,r)},PriorityQueue:{make:function(t){var e,r=d.PriorityQueue,n={};for(e in t=t||{},r)r.hasOwnProperty(e)&&(n[e]=r[e]);return n.queue=[],n.sorter=t.sorter||r.default_sorter,n},default_sorter:function(t,e){return t.cost-e.cost},push:function(t,e){this.queue.push({value:t,cost:e}),this.queue.sort(this.sorter)},pop:function(){return this.queue.shift()},empty:function(){return 0===this.queue.length}}};t.exports=d}),Z=e(function(t,i){function u(t){return unescape(encodeURIComponent(t)).length}function o(t,e,r){for(var n,o=[];null!==(n=t.exec(r));)o.push({data:n[0],index:n.index,mode:e,length:n[0].length});return o}function s(t){var e,r=o(A.NUMERIC,$.NUMERIC,t),n=o(A.ALPHANUMERIC,$.ALPHANUMERIC,t),t=R()?(e=o(A.BYTE,$.BYTE,t),o(A.KANJI,$.KANJI,t)):(e=o(A.BYTE_KANJI,$.BYTE,t),[]);return r.concat(n,e,t).sort(function(t,e){return t.index-e.index}).map(function(t){return{data:t.data,mode:t.mode,length:t.length}})}function l(t,e){switch(e){case $.NUMERIC:return D.getBitsLength(t);case $.ALPHANUMERIC:return _.getBitsLength(t);case $.KANJI:return H.getBitsLength(t);case $.BYTE:return z.getBitsLength(t)}}function r(t,e){var r=$.getBestModeForData(t);if((e=$.from(e,r))!==$.BYTE&&e.bit<r.bit)throw new Error('"'+t+'" cannot be encoded with mode '+$.toString(e)+".\n Suggested mode is: "+$.toString(r));switch(e=e!==$.KANJI||R()?e:$.BYTE){case $.NUMERIC:return new D(t);case $.ALPHANUMERIC:return new _(t);case $.KANJI:return new H(t);case $.BYTE:return new z(t)}}i.fromArray=function(t){return t.reduce(function(t,e){return"string"==typeof e?t.push(r(e,null)):e.data&&t.push(r(e.data,e.mode)),t},[])},i.fromString=function(t,e){for(var r=function(t,e){for(var r={},n={start:{}},o=["start"],a=0;a<t.length;a++){for(var i=t[a],u=[],s=0;s<i.length;s++){var h=i[s],f=""+a+s;u.push(f),r[f]={node:h,lastCount:0},n[f]={};for(var c=0;c<o.length;c++){var g=o[c];r[g]&&r[g].node.mode===h.mode?(n[g][f]=l(r[g].lastCount+h.length,h.mode)-l(r[g].lastCount,h.mode),r[g].lastCount+=h.length):(r[g]&&(r[g].lastCount=h.length),n[g][f]=l(h.length,h.mode)+4+$.getCharCountIndicator(h.mode,e))}}o=u}for(var d=0;d<o.length;d++)n[o[d]].end=0;return{map:n,table:r}}(function(t){for(var e=[],r=0;r<t.length;r++){var n=t[r];switch(n.mode){case $.NUMERIC:e.push([n,{data:n.data,mode:$.ALPHANUMERIC,length:n.length},{data:n.data,mode:$.BYTE,length:n.length}]);break;case $.ALPHANUMERIC:e.push([n,{data:n.data,mode:$.BYTE,length:n.length}]);break;case $.KANJI:e.push([n,{data:n.data,mode:$.BYTE,length:u(n.data)}]);break;case $.BYTE:e.push([{data:n.data,mode:$.BYTE,length:u(n.data)}])}}return e}(s(t)),e),n=J.find_path(r.map,"start","end"),o=[],a=1;a<n.length-1;a++)o.push(r.table[n[a]].node);return i.fromArray(o.reduce(function(t,e){var r=0<=t.length-1?t[t.length-1]:null;return r&&r.mode===e.mode?t[t.length-1].data+=e.data:t.push(e),t},[]))},i.rawSplit=function(t){return i.fromArray(s(t))}});function nt(t,e,r){for(var n,o=t.size,a=U(e,r),i=0;i<15;i++)n=1==(a>>i&1),i<6?t.set(i,8,n,!0):i<8?t.set(i+1,8,n,!0):t.set(o-15+i,8,n,!0),i<8?t.set(8,o-i-1,n,!0):i<9?t.set(8,15-i-1+1,n,!0):t.set(8,15-i-1,n,!0);t.set(o-8,8,1,!0)}function K(t,e,r,n){var o;if(Array.isArray(t))o=Z.fromArray(t);else{if("string"!=typeof t)throw new Error("Invalid data");var a=e;a||(i=Z.rawSplit(t),a=X.getBestVersionForData(i,r)),o=Z.fromString(t,a||40)}var i=X.getBestVersionForData(o,r);if(!i)throw new Error("The amount of data is too big to be stored in a QR Code");if(e){if(e<i)throw new Error("\nThe chosen QR Code version cannot contain this amount of data.\nMinimum version required to store current data is: "+i+".\n")}else e=i;for(var t=function(e,t,r){var n=new W,r=(r.forEach(function(t){n.put(t.mode.bit,4),n.put(t.getLength(),$.getCharCountIndicator(t.mode,e)),t.write(n)}),8*(O[e]-j(e,t)));for(n.getLengthInBits()+4<=r&&n.put(0,4);n.getLengthInBits()%8!=0;)n.putBit(0);for(var o=(r-n.getLengthInBits())/8,a=0;a<o;a++)n.put(a%2?17:236,8);for(var r=n,i=O[f=e],u=i-j(f,t),s=et(f,t),h=s-i%s,f=Math.floor(i/s),c=Math.floor(u/s),g=c+1,d=f-c,l=new rt(d),p=0,v=new Array(s),w=new Array(s),m=0,E=new Uint8Array(r.buffer),y=0;y<s;y++){var A=y<h?c:g;v[y]=E.slice(p,p+A),w[y]=l.encode(v[y]),p+=A,m=Math.max(m,A)}for(var I,M=new Uint8Array(i),N=0,B=0;B<m;B++)for(I=0;I<s;I++)B<v[I].length&&(M[N++]=v[I][B]);for(B=0;B<d;B++)for(I=0;I<s;I++)M[N++]=w[I][B];return M}(e,r,o),a=Q(e),i=new G(a),u=i,a=e,s=u.size,h=tt(a),f=0;f<h.length;f++)for(var c=h[f][0],g=h[f][1],d=-1;d<=7;d++)if(!(c+d<=-1||s<=c+d))for(var l=-1;l<=7;l++)g+l<=-1||s<=g+l||(0<=d&&d<=6&&(0===l||6===l)||0<=l&&l<=6&&(0===d||6===d)||2<=d&&d<=4&&2<=l&&l<=4?u.set(c+d,g+l,!0,!0):u.set(c+d,g+l,!1,!0));for(var p=i,S=p.size,v=8;v<S-8;v++){var w=v%2==0;p.set(v,6,w,!0),p.set(6,v,w,!0)}for(var m=i,E=e,y=V.getPositions(E),A=0;A<y.length;A++)for(var D=y[A][0],Y=y[A][1],I=-2;I<=2;I++)for(var M=-2;M<=2;M++)-2===I||2===I||-2===M||2===M||0===I&&0===M?m.set(D+I,Y+M,!0,!0):m.set(D+I,Y+M,!1,!0);if(nt(i,r,0),7<=e){var N=i;E=e;for(var B,_,z,H=N.size,J=X.getEncodedBits(E),C=0;C<18;C++)B=Math.floor(C/3),N.set(B,_=C%3+H-8-3,z=1==(J>>C&1),!0),N.set(_,B,z,!0)}for(var P=i,K=t,R=P.size,T=-1,L=R-1,b=7,U=0,x=R-1;0<x;x-=2)for(6===x&&x--;;){for(var k,F=0;F<2;F++)P.isReserved(L,x-F)||(k=!1,U<K.length&&(k=1==(K[U]>>>b&1)),P.set(L,x-F,k),-1==--b&&(U++,b=7));if((L+=T)<0||R<=L){L-=T,T=-T;break}}return isNaN(n)&&(n=q.getBestMask(i,nt.bind(null,i,r))),q.applyMask(n,i),nt(i,r,n),{modules:i,version:e,errorCorrectionLevel:r,maskPattern:n,segments:o}}Z.fromArray,Z.fromString,Z.rawSplit;function ot(t,e){if(void 0===t||""===t)throw new Error("No input text");var r,n,o=g.M;if(void 0!==e&&(o=g.from(e.errorCorrectionLevel,g.M),r=X.from(e.version),n=q.from(e.maskPattern),e.toSJISFunc)){if("function"!=typeof(e=e.toSJISFunc))throw new Error('"toSJISFunc" is not a valid function.');a=e}return K(t,r,o,n)}var C=e(function(t,d){function o(t){if("string"!=typeof(t="number"==typeof t?t.toString():t))throw new Error("Color should be defined as hex string");var e=t.slice().replace("#","").split("");if(e.length<3||5===e.length||8<e.length)throw new Error("Invalid hex color: "+t);6===(e=3!==e.length&&4!==e.length?e:Array.prototype.concat.apply([],e.map(function(t){return[t,t]}))).length&&e.push("F","F");t=parseInt(e.join(""),16);return{r:t>>24&255,g:t>>16&255,b:t>>8&255,a:255&t,hex:"#"+e.slice(0,6).join("")}}d.getOptions=function(t){(t=t||{}).color||(t.color={});var e=void 0===t.margin||null===t.margin||t.margin<0?4:t.margin,r=t.width&&21<=t.width?t.width:void 0,n=t.scale||4;return{width:r,scale:r?4:n,margin:e,color:{dark:o(t.color.dark||"#000000ff"),light:o(t.color.light||"#ffffffff")},type:t.type,rendererOpts:t.rendererOpts||{}}},d.getScale=function(t,e){return e.width&&e.width>=t+2*e.margin?e.width/(t+2*e.margin):e.scale},d.getImageWidth=function(t,e){var r=d.getScale(t,e);return Math.floor((t+2*e.margin)*r)},d.qrToImageData=function(t,e,r){for(var n=e.modules.size,o=e.modules.data,a=d.getScale(n,r),i=Math.floor((n+2*r.margin)*a),u=r.margin*a,s=[r.color.light,r.color.dark],h=0;h<i;h++)for(var f=0;f<i;f++){var c=4*(h*i+f),g=r.color.light;u<=h&&u<=f&&h<i-u&&f<i-u&&(g=s[o[Math.floor((h-u)/a)*n+Math.floor((f-u)/a)]?1:0]),t[c++]=g.r,t[c++]=g.g,t[c++]=g.b,t[c]=g.a}}}),P=(C.getOptions,C.getScale,C.getImageWidth,C.qrToImageData,e(function(t,n){n.render=function(t,e,r){var n=e,e=(void 0!==r||e&&e.getContext||(r=e,e=void 0),e||(n=function(){try{return document.createElement("canvas")}catch(t){throw new Error("You need to specify a canvas element")}}()),r=C.getOptions(r),C.getImageWidth(t.modules.size,r)),o=n.getContext("2d"),a=o.createImageData(e,e);return C.qrToImageData(a.data,t,r),t=n,r=e,o.clearRect(0,0,t.width,t.height),t.style||(t.style={}),t.height=r,t.width=r,t.style.height=r+"px",t.style.width=r+"px",o.putImageData(a,0,0),n},n.renderToDataURL=function(t,e,r){void 0!==r||e&&e.getContext||(r=e,e=void 0),t=n.render(t,e,r=r||{}),e=r.type||"image/png",r=r.rendererOpts||{};return t.toDataURL(e,r.quality)}}));function at(t,e){var r=t.a/255,t=e+'="'+t.hex+'"';return r<1?t+" "+e+'-opacity="'+r.toFixed(2).slice(1)+'"':t}function it(t,e,r){t+=e;return void 0!==r&&(t+=" "+r),t}P.render,P.renderToDataURL;function ut(n,o,a,i,t){var e=[].slice.call(arguments,1),r=e.length,e="function"==typeof e[r-1];if(!(e||"function"==typeof Promise&&Promise.prototype&&Promise.prototype.then))throw new Error("Callback required as last argument");if(!e){if(r<1)throw new Error("Too few arguments provided");return 1===r?(a=o,o=i=void 0):2!==r||o.getContext||(i=a,a=o,o=void 0),new Promise(function(t,e){try{var r=ot(a,i);t(n(r,o,i))}catch(t){e(t)}})}if(r<2)throw new Error("Too few arguments provided");2===r?(t=a,a=o,o=i=void 0):3===r&&(o.getContext&&void 0===t?(t=i,i=void 0):(t=i,i=a,a=o,o=void 0));try{var u=ot(a,i);t(null,n(u,o,i))}catch(n){t(n)}}w=ot,m=ut.bind(null,P.render),v=ut.bind(null,P.renderToDataURL),E=ut.bind(null,function(t,e,r){return t=t,r=r,r=C.getOptions(r),o=t.modules.size,t=t.modules.data,a=o+2*r.margin,i=r.color.light.a?"<path "+at(r.color.light,"fill")+' d="M0 0h'+a+"v"+a+'H0z"/>':"",t="<path "+at(r.color.dark,"stroke")+' d="'+function(t,e,r){for(var n="",o=0,a=!1,i=0,u=0;u<t.length;u++){var s=Math.floor(u%e),h=Math.floor(u/e);s||a||(a=!0),t[u]?(i++,0<u&&0<s&&t[u-1]||(n+=a?it("M",s+r,.5+h+r):it("m",o,0),o=0,a=!1),s+1<e&&t[u+1]||(n+=it("h",i),i=0)):o++}return n}(t,o,r.margin)+'"/>',o='<svg xmlns="http://www.w3.org/2000/svg" '+(r.width?'width="'+r.width+'" height="'+r.width+'" ':"")+('viewBox="0 0 '+a+" "+a+'"')+' shape-rendering="crispEdges">'+i+t+"</svg>\n","function"==typeof n&&n(null,o),o;var n,o,a,i}),y={create:w,toCanvas:m,toDataURL:v,toString:E};return t.create=w,t.default=y,t.toCanvas=m,t.toDataURL=v,t.toString=E,Object.defineProperty(t,"__esModule",{value:!0}),t}({});
+/* ================= 数据 ================= */
+var LS_KEY = 'hongxiang_data_v1';
+
+function defaultData(){
+  return {
+    shop:{
+      name:'洪香', slogan:'佛香 · 寿金 · 灯油 · 蜡烛',
+      notice:'🪷 欢迎光临洪香 · 自助扫码点单，免登录免排队\n下单后请按订单金额微信转账付款',
+      wechat:'', ship:'满30元起送，配送费下单前请与商家确认', pickup:'', pwd:'888888'
+    },
+    items:[
+      {id:'t1', cat:'檀香', name:'老山檀线香',  spec:'10g/筒 · 约40支', price:38, on:true},
+      {id:'t2', cat:'檀香', name:'印度檀香粉',  spec:'100g/袋 · 熏香打篆', price:45, on:true},
+      {id:'t3', cat:'檀香', name:'檀香盘香',    spec:'24盘/盒 · 约4小时', price:28, on:true},
+      {id:'c1', cat:'沉香', name:'惠安沉香粉',  spec:'5g/罐 · 品香级', price:30, on:true},
+      {id:'c2', cat:'沉香', name:'加里曼丹沉香', spec:'10g/筒 · 线香', price:45, on:true},
+      {id:'c3', cat:'沉香', name:'沉香盘香',    spec:'16盘/盒', price:32, on:true},
+      {id:'w1', cat:'无烟', name:'无烟檀香',    spec:'环保碳粉 · 无烟线香', price:35, on:true},
+      {id:'w2', cat:'无烟', name:'无烟沉香',    spec:'环保碳粉 · 无烟线香', price:40, on:true},
+      {id:'w3', cat:'无烟', name:'无烟盘香',    spec:'12盘/盒 · 无烟', price:30, on:true},
+      {id:'j1', cat:'寿金', name:'寿金',        spec:'1扎/叠 · 拜拜用', price:5, on:true},
+      {id:'j2', cat:'寿金', name:'大金',        spec:'1叠 · 大张金纸', price:8, on:true},
+      {id:'j3', cat:'寿金', name:'天公金',      spec:'1扎 · 祭天公专用', price:12, on:true},
+      {id:'o1', cat:'灯油', name:'佛灯油',      spec:'500ml/瓶 · 食用级', price:15, on:true},
+      {id:'o2', cat:'灯油', name:'莲花灯油',    spec:'350ml/瓶 · 清香型', price:18, on:true},
+      {id:'la1', cat:'蜡烛', name:'红蜡烛',     spec:'1对 · 8寸', price:5, on:true},
+      {id:'la2', cat:'蜡烛', name:'酥油蜡烛',   spec:'1对 · 佛前供奉', price:10, on:true},
+      {id:'la3', cat:'蜡烛', name:'电蜡烛',     spec:'1对 · 充电款', price:25, on:true}
+    ]
+  };
+}
+var CATS = ['檀香','沉香','无烟','寿金','灯油','蜡烛'];
+
+var CAT_ICONS = {
+  '檀香': '<svg viewBox="0 0 60 60"><path d="M30 52 C30 42 30 32 30 20" stroke="#8B5A2B" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="30" cy="17.5" r="4.5" fill="#C0392B"/><path d="M30 13 C25 8 34 5 28 0" stroke="#B99E7A" stroke-width="2.4" stroke-linecap="round" fill="none"/><rect x="22" y="50" width="16" height="5" rx="2.5" fill="#6B4226"/></svg>',
+  '沉香': '<svg viewBox="0 0 60 60"><path d="M30 34 a14 14 0 1 1 14 -14 a10.5 10.5 0 1 1 -10.5 10.5 a7 7 0 1 1 7 -7 a3.5 3.5 0 1 1 -3.5 3.5" stroke="#5D4037" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
+  '无烟': '<svg viewBox="0 0 60 60"><path d="M26 52 L26 24" stroke="#7A6A52" stroke-width="4.5" stroke-linecap="round"/><circle cx="26" cy="20.5" r="4" fill="#C0392B"/><path d="M26 16 C22 12 30 8 26 3" stroke="#C9B896" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="40" cy="24" r="12" fill="none" stroke="#C0392B" stroke-width="3" opacity=".85"/><path d="M32.5 16.5 L47.5 31.5" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  '寿金': '<svg viewBox="0 0 60 60"><rect x="11" y="12" width="38" height="38" rx="4" fill="#F6C344" stroke="#D4A017" stroke-width="2"/><rect x="11" y="12" width="38" height="9" rx="4" fill="#E8B63C"/><rect x="16" y="27" width="28" height="2.5" rx="1" fill="#D4A017" opacity=".45"/><rect x="16" y="33" width="20" height="2.5" rx="1" fill="#D4A017" opacity=".45"/><text x="30" y="46" text-anchor="middle" font-size="16" font-weight="bold" fill="#B22222" font-family="KaiTi,STKaiti,serif">寿</text></svg>',
+  '灯油': '<img src="data:image/jpeg;base64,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" alt="灯油">',
+  '蜡烛': '<svg viewBox="0 0 60 60"><rect x="12" y="26" width="11" height="28" rx="3" fill="#C0392B" stroke="#922B21" stroke-width="1.5"/><rect x="37" y="32" width="11" height="22" rx="3" fill="#C0392B" stroke="#922B21" stroke-width="1.5"/><rect x="15.5" y="21" width="4" height="6" rx="2" fill="#FDF3D8"/><ellipse cx="17.5" cy="15.5" rx="4" ry="6" fill="#F5B041"/><ellipse cx="17.5" cy="13.5" rx="2" ry="3.2" fill="#FDEBD0"/><rect x="40.5" y="27" width="4" height="6" rx="2" fill="#FDF3D8"/><ellipse cx="42.5" cy="21.5" rx="4" ry="6" fill="#F5B041"/><ellipse cx="42.5" cy="19.5" rx="2" ry="3.2" fill="#FDEBD0"/></svg>'
+};
+function catIcon(cat){ return CAT_ICONS[cat] || '<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="18" fill="#F6ECD9"/><text x="30" y="37" text-anchor="middle" font-size="20">🪷</text></svg>'; }
+
+
+var state = loadData();
+var cart = {};            // itemId -> qty
+var curCat = CATS[0];
+var mode = 'out';         // out=外送  pick=到店自提
+var unlocked = false;
+
+function setMode(m){
+  mode = m;
+  $('modeOut').classList.toggle('on', m==='out');
+  $('modePick').classList.toggle('on', m==='pick');
+  var pick = (state.shop.pickup||'').trim();
+  if(m==='pick'){
+    $('addrField').classList.add('hidden');
+    $('pickTip').classList.remove('hidden');
+    $('pickTip').innerHTML = '🏪 自提点：<b>' + esc(pick || '商家摊位（位置见公告）') + '</b><br>下单后请留意商家微信确认，到点自取';
+  } else {
+    $('addrField').classList.remove('hidden');
+    $('pickTip').classList.add('hidden');
+  }
+}
+
+function loadData(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var d = JSON.parse(raw); if(d && d.shop && d.items) return d; }
+  }catch(e){}
+  return defaultData();
+}
+function saveData(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast('保存失败：浏览器存储不可用'); } }
+
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function scrollTop(){ try{ window.scrollTo(0,0); }catch(e){} }
+function money(n){ return '￥' + (Math.round(n*100)/100).toFixed(2); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function confirmDlg(txt, fn, ico){
+  $('mIco').textContent = ico || '❓'; $('mTxt').textContent = txt;
+  var ok = $('mOk'), no = $('mNo');
+  ok.onclick = function(){ $('modalMask').classList.add('hidden'); fn && fn(); };
+  no.onclick = function(){ $('modalMask').classList.add('hidden'); };
+  $('modalMask').classList.remove('hidden');
+}
+
+/* ================= 渲染：顾客端 ================= */
+function curItems(){
+  return state.items.filter(function(it){ return it.cat === curCat; });
+}
+function renderTabs(){
+  var html = '';
+  CATS.forEach(function(c){
+    var n = state.items.filter(function(it){ return it.cat===c && it.on; }).length;
+    html += '<button class="tab'+(c===curCat?' on':'')+'" onclick="switchCat(\''+c+'\')">'+c+'<span class="cnt">'+n+'</span></button>';
+  });
+  $('tabs').innerHTML = html;
+}
+function switchCat(c){ curCat = c; renderTabs(); renderItems(); }
+function renderItems(){
+  var list = curItems();
+  var html = '';
+  list.forEach(function(it){
+    var q = cart[it.id]||0;
+    html += '<div class="item'+(it.on?'':' off')+'">'
+      + '<div class="pic">'+(it.img?'<img src="'+esc(it.img)+'">':catIcon(it.cat))+'</div>'
+      + '<div class="info"><div class="nm">'+esc(it.name)+'</div><div class="sp">'+esc(it.spec)+'</div>'
+      + (it.on?'':'<span class="off">暂时缺货</span>')
+      + '</div>'
+      + '<div class="right"><div class="price"><i>¥</i>'+it.price.toFixed(2)+'</div>'
+      + '<div class="stepper">'
+      + (q>0 ? '<button onclick="changeQty(\''+it.id+'\',-1)">−</button><span class="qty">'+q+'</span>' : '')
+      + '<button onclick="changeQty(\''+it.id+'\',1)">+</button>'
+      + '</div></div></div>';
+  });
+  $('items').innerHTML = html;
+  $('emptyBox').classList.toggle('hidden', list.length>0);
+  updateCartBar();
+}
+function changeQty(id, d){
+  var it = getItem(id);
+  if(!it || !it.on) return;
+  var q = (cart[id]||0) + d;
+  if(q<=0) delete cart[id]; else cart[id] = q;
+  renderItems();
+}
+function getItem(id){
+  for(var i=0;i<state.items.length;i++) if(state.items[i].id===id) return state.items[i];
+  return null;
+}
+function cartCount(){ var s=0; for(var k in cart) s+=cart[k]; return s; }
+function cartMoney(){ var s=0; for(var k in cart){ var it=getItem(k); if(it) s+=it.price*cart[k]; } return s; }
+function updateCartBar(){
+  var n = cartCount(), m = cartMoney();
+  $('cartCnt').textContent = n;
+  $('cartTotal').textContent = money(m);
+}
+function openSheet(){ if(cartCount()===0){ toast('购物车还是空的哦'); return; } renderSheet(); $('sheet').classList.add('show'); $('sheetMask').classList.add('show'); }
+function closeSheet(){ $('sheet').classList.remove('show'); $('sheetMask').classList.remove('show'); }
+function renderSheet(){
+  var html='', keys=Object.keys(cart);
+  if(keys.length===0){ html='<div class="empty"><div class="big">🛒</div><p>购物车是空的</p></div>'; }
+  keys.forEach(function(k){
+    var it=getItem(k); if(!it) return;
+    html += '<div class="cart-row"><div class="nm">'+esc(it.name)+'<small>'+esc(it.spec)+'</small></div>'
+      + '<div class="amt">'+money(it.price*cart[k])+'</div>'
+      + '<div class="stepper"><button onclick="changeQty(\''+k+'\',-1)">−</button><span class="qty">'+cart[k]+'</span><button onclick="changeQty(\''+k+'\',1)">+</button></div></div>';
+  });
+  $('cartBody').innerHTML = html;
+  $('sheetTotal').textContent = money(cartMoney());
+}
+function clearCart(){ cart={}; renderSheet(); renderItems(); }
+
+/* ================= 结算 ================= */
+function goCheckout(){
+  if(cartCount()===0){ toast('请先选择商品'); return; }
+  closeSheet();
+  $('shopView').style.display='none';
+  $('checkoutView').classList.add('show');
+  setMode(mode);
+  renderSummary();
+  scrollTop();
+}
+function backToShop(){
+  $('checkoutView').classList.remove('show');
+  $('shopView').style.display='';
+  scrollTop();
+}
+function renderSummary(){
+  var html='', keys=Object.keys(cart), n=0;
+  keys.forEach(function(k){
+    var it=getItem(k); if(!it) return;
+    n += cart[k];
+    html += '<div class="summary-row"><span>'+esc(it.name)+' × '+cart[k]+'</span><span>'+money(it.price*cart[k])+'</span></div>';
+  });
+  $('summaryList').innerHTML = html;
+  $('sumCount').textContent = '共 '+n+' 件';
+  $('sumTotal').textContent = money(cartMoney());
+}
+function submitOrder(){
+  var name=$('fName').value.trim(), phone=$('fPhone').value.trim(), addr=$('fAddr').value.trim();
+  if(!name){ toast('请填写收货人姓名'); return; }
+  if(!/^1\d{10}$/.test(phone)){ toast('请填写正确的11位手机号'); return; }
+  if(mode==='out' && !addr){ toast('请填写配送地址'); return; }
+  var note=$('fNote').value.trim();
+  var txt = buildOrderText(name, phone, addr, note);
+  $('orderPre').textContent = txt;
+  var w = (state.shop.wechat||'').trim();
+  $('wechatTip').innerHTML = w
+    ? '📱 <b>商家微信：'+esc(w)+'</b><br>复制订单 → 打开微信 → 粘贴发送给商家 → 商家确认后转账付款'
+    : '📱 复制订单 → 打开微信 → 粘贴发送给商家 → 商家确认后转账付款';
+  $('stepForm').classList.add('hidden');
+  $('stepResult').classList.remove('hidden');
+  scrollTop();
+}
+function buildOrderText(name, phone, addr, note){
+  var now = new Date();
+  function p(n){ return (n<10?'0':'')+n; }
+  var time = now.getFullYear()+'-'+p(now.getMonth()+1)+'-'+p(now.getDate())+' '+p(now.getHours())+':'+p(now.getMinutes());
+  var lines = [];
+  lines.push('🪷 ' + state.shop.name + ' · 自助点单');
+  lines.push('━━━━━━━━━━━━━━');
+  lines.push('⏰ 下单时间：' + time);
+  lines.push('📦 商品明细：');
+  var keys = Object.keys(cart), total=0;
+  keys.forEach(function(k){
+    var it = getItem(k); if(!it) return;
+    var sub = it.price * cart[k]; total += sub;
+    lines.push('  · ' + it.name + '（' + it.spec + '）× ' + cart[k] + ' = ' + money(sub));
+  });
+  lines.push('━━━━━━━━━━━━━━');
+  lines.push('💰 商品合计：' + money(total));
+  lines.push('🛵 取货方式：' + (mode==='pick' ? '到店自提' : '外送 / 送货上门'));
+  if(mode==='pick'){
+    var pick = (state.shop.pickup||'').trim();
+    lines.push('📍 自提点：' + (pick || '商家摊位'));
+  } else {
+    if(state.shop.ship) lines.push('🚚 配送说明：' + state.shop.ship);
+    lines.push('📍 地址：' + addr);
+  }
+  lines.push('👤 收货人：' + name + '　' + phone);
+  if(note) lines.push('📝 备注：' + note);
+  lines.push('━━━━━━━━━━━━━━');
+  lines.push('✅ 请商家确认后回复总价');
+  lines.push('💳 微信转账付款 · 无手续费');
+  return lines.join('\n');
+}
+function copyOrder(){
+  var txt = $('orderPre').textContent;
+  function done(){ toast('已复制，去微信粘贴发送吧'); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，请长按订单文字复制'); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, fallback);
+  } else fallback();
+}
+
+/* ================= 商家后台 ================= */
+function tryUnlock(){
+  if($('pwdInput').value === String(state.shop.pwd)){
+    unlocked = true;
+    $('lockBox').classList.add('hidden');
+    $('adminPanel').classList.remove('hidden');
+    adminTab(1); renderAdm();
+    toast('欢迎回来，老板');
+  } else {
+    toast('密码错误');
+    $('pwdInput').value='';
+  }
+}
+function adminTab(n){
+  $('tabBtn1').className = n===1?'on':'';
+  $('tabBtn2').className = n===2?'on':'';
+  $('tabBtn3').className = n===3?'on':'';
+  $('admTab1').classList.toggle('hidden', n!==1);
+  $('admTab2').classList.toggle('hidden', n!==2);
+  $('admTab3').classList.toggle('hidden', n!==3);
+  if(n===1) renderAdm();
+  if(n===2) fillSettings();
+  if(n===3) initQR();
+}
+function renderAdm(){
+  var html='';
+  state.items.forEach(function(it, i){
+    html += '<div class="adm-item">'
+      + '<div class="pic" onclick="pickImg(event,'+i+')" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropImg(event,'+i+')" title="点击选择图片，或将图片拖拽到这里">'
+      + (it.img?'<img src="'+esc(it.img)+'">':catIcon(it.cat))
+      + '<span class="cam">📷 '+(it.img?'换图':'传图')+'</span>'
+      + (it.img?'<span class="img-badge">✓</span>':'')
+      + '</div>'
+      + '<div class="f1">'
+      + '<input value="'+esc(it.name)+'" data-i="'+i+'" data-f="name" oninput="editItem(this)">'
+      + '<div style="display:flex;gap:5px">'
+      + '<input style="flex:1.2" value="'+esc(it.spec)+'" data-i="'+i+'" data-f="spec" oninput="editItem(this)" placeholder="规格">'
+      + '<input style="flex:.6" type="number" min="0" step="0.5" value="'+it.price+'" data-i="'+i+'" data-f="price" oninput="editItem(this)">'
+      + '</div>'
+      + '<select data-i="'+i+'" data-f="cat" onchange="editItem(this)">' + CATS.map(function(c){ return '<option'+(c===it.cat?' selected':'')+'>'+c+'</option>'; }).join('') + '</select>'
+      + '</div>'
+      + '<div class="ops">'
+      + '<div class="switch'+(it.on?' on':'')+'" onclick="toggleItem('+i+')"></div>'
+      + '<button class="del" onclick="delItem('+i+')">删除</button>'
+      + '</div></div>';
+  });
+  $('admItems').innerHTML = html || '<div class="empty"><p>暂无商品，点右上角新增</p></div>';
+}
+function editItem(el){
+  var it = state.items[+el.dataset.i];
+  if(!it) return;
+  var v = el.value;
+  if(el.dataset.f==='price'){ it.price = Math.max(0, parseFloat(v)||0); }
+  else if(el.dataset.f==='cat'){ it.cat = v; }
+  else it[el.dataset.f] = v;
+  saveData();
+}
+function toggleItem(i){ state.items[i].on = !state.items[i].on; saveData(); renderAdm(); }
+function delItem(i){
+  confirmDlg('确定删除「'+state.items[i].name+'」吗？', function(){
+    state.items.splice(i,1); saveData(); renderAdm();
+  }, '🗑');
+}
+/* ===== 商品图片上传（点击 / 拖拽，自动压缩） ===== */
+var pickInput = null;
+function pickImg(ev, i){
+  ev.stopPropagation();
+  if(!pickInput){
+    pickInput = document.createElement('input');
+    pickInput.type = 'file';
+    pickInput.accept = 'image/*';
+    pickInput.style.display = 'none';
+    document.body.appendChild(pickInput);
+    pickInput.onchange = function(){
+      if(pickInput.files && pickInput.files[0]) uploadImg(pickInput.files[0], i);
+      pickInput.value = '';
+    };
+  } else {
+    pickInput.onchange = function(){
+      if(pickInput.files && pickInput.files[0]) uploadImg(pickInput.files[0], i);
+      pickInput.value = '';
+    };
+  }
+  pickInput.click();
+}
+function uploadImg(file, i){
+  if(!file.type || file.type.indexOf('image/') !== 0){ toast('请选择图片文件（jpg/png）'); return; }
+  if(file.size > 8*1024*1024){ toast('图片太大，请选8MB以内的'); return; }
+  fileToImgData(file, function(dataUrl){
+    state.items[i].img = dataUrl;
+    saveData(); renderAdm();
+    toast('图片已上传 ✓');
+  });
+}
+function fileToImgData(file, cb){
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var maxW = 360;
+        var sc = Math.min(1, maxW / img.width);
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width*sc));
+        c.height = Math.max(1, Math.round(img.height*sc));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        cb(c.toDataURL('image/jpeg', 0.82));
+      }catch(e){ toast('图片处理失败，请换一张'); }
+    };
+    img.onerror = function(){ toast('图片读取失败'); };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ===== 拖拽拖影（金色圆框 + 图片缩略，鼠标变抓取） ===== */
+var ghostEl = null;
+function showGhost(ev){
+  if(!ghostEl){
+    ghostEl = document.createElement('div');
+    ghostEl.className = 'drag-ghost';
+    ghostEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#b7791f" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17 L9 12 L13 15.5 L17 11.5 L21 15.5"/></svg>';
+    document.body.appendChild(ghostEl);
+  }
+  document.body.classList.add('dragging');
+  moveGhost(ev);
+}
+function moveGhost(ev){
+  if(ghostEl){ ghostEl.style.left = (ev.clientX + 16) + 'px'; ghostEl.style.top = (ev.clientY + 14) + 'px'; }
+}
+function hideGhost(){
+  document.body.classList.remove('dragging');
+  if(ghostEl){ ghostEl.remove(); ghostEl = null; }
+}
+function dragOver(ev){
+  ev.preventDefault();
+  if(ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy';
+  showGhost(ev);
+  ev.currentTarget.classList.add('hot');
+}
+function dragLeave(ev){
+  ev.preventDefault();
+  var el = ev.currentTarget;
+  if(el.contains(ev.relatedTarget)) return;
+  el.classList.remove('hot');
+  hideGhost();
+}
+function dropImg(ev, i){
+  ev.preventDefault();
+  ev.stopPropagation();
+  ev.currentTarget.classList.remove('hot');
+  hideGhost();
+  var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  if(f) uploadImg(f, i); else toast('请拖入图片文件');
+}
+
+function addItem(){
+  state.items.push({id:'x'+Date.now(), cat:curCat, name:'新商品', spec:'规格', price:10, on:true});
+  saveData(); renderAdm();
+  toast('已新增，请修改名称和价格');
+}
+function fillSettings(){
+  $('sName').value = state.shop.name;
+  $('sSlogan').value = state.shop.slogan;
+  $('sNotice').value = state.shop.notice;
+  $('sWechat').value = state.shop.wechat;
+  $('sShip').value = state.shop.ship;
+  $('sPickup').value = state.shop.pickup;
+}
+function saveSettings(){
+  state.shop.name = $('sName').value.trim() || '洪香';
+  state.shop.slogan = $('sSlogan').value.trim();
+  state.shop.notice = $('sNotice').value.trim();
+  state.shop.wechat = $('sWechat').value.trim();
+  state.shop.ship = $('sShip').value.trim();
+  state.shop.pickup = $('sPickup').value.trim();
+  saveData(); refreshShopHead();
+  toast('设置已保存 ✓');
+}
+function savePwd(){
+  var p = $('sPwd').value.trim();
+  if(!p){ toast('请输入新密码'); return; }
+  if(!/^[\w\-]{4,16}$/.test(p)){ toast('密码需4-16位字母数字'); return; }
+  state.shop.pwd = p; saveData(); $('sPwd').value='';
+  toast('密码已修改 ✓');
+}
+function resetData(){
+  confirmDlg('将恢复默认商品和设置，当前修改会丢失，确定继续吗？', function(){
+    state = defaultData(); saveData();
+    cart = {}; refreshShopHead(); renderAdm(); fillSettings();
+    toast('已恢复默认');
+  }, '⚠️');
+}
+function refreshShopHead(){
+  $('shopName').textContent = state.shop.name;
+  $('shopSlogan').textContent = state.shop.slogan;
+  $('shopNotice').textContent = state.shop.notice;
+  document.title = state.shop.name + ' · 佛香日用品自助点单';
+}
+
+/* ================= 二维码 ================= */
+function initQR(){
+  var url = $('qrUrl').value;
+  if(!url){
+    $('qrUrl').value = location.href;
+    url = location.href;
+  }
+  genQR();
+}
+function genQR(){
+  var url = $('qrUrl').value.trim();
+  if(!url){ toast('请先填写链接'); return; }
+  try{
+    QRCode.toString(url, {
+      type: 'svg', width: 260, margin: 1,
+      color: { dark:'#2b2118', light:'#ffffff' },
+      errorCorrectionLevel: 'M'
+    }, function(err, svgStr){
+      if(err || !svgStr){ toast('生成失败，请检查链接'); return; }
+      $('qrBox').innerHTML = svgStr;
+      $('qrBox')._svg = svgStr;
+      toast('二维码已生成 ✓');
+    });
+  }catch(e){ toast('生成失败，请检查链接'); }
+}
+function downloadQR(){
+  var svgStr = $('qrBox')._svg;
+  if(!svgStr){ toast('请先生成二维码'); return; }
+  var a = document.createElement('a');
+  try{
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas');
+      c.width = 520; c.height = 520;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height);
+      ctx.drawImage(img, 0, 0, 520, 520);
+      a.download = state.shop.name + '-点餐二维码.png';
+      a.href = c.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      toast('二维码图片已下载 ✓');
+    };
+    img.onerror = function(){ downloadSvgFile(a, svgStr); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+  }catch(e){ downloadSvgFile(a, svgStr); }
+}
+function downloadSvgFile(a, svgStr){
+  a.download = state.shop.name + '-点餐二维码.svg';
+  a.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('已下载SVG图片文件（可打印）');
+}
+
+/* ================= 路由 & 初始化 ================= */
+function route(){
+  var h = location.hash;
+  if(h === '#admin'){
+    $('shopView').style.display='none';
+    $('checkoutView').classList.remove('show');
+    $('adminView').classList.add('show');
+    $('footNote').style.display='none';
+    if(unlocked){ $('lockBox').classList.add('hidden'); $('adminPanel').classList.remove('hidden'); adminTab(1); renderAdm(); }
+    else { $('lockBox').classList.remove('hidden'); $('adminPanel').classList.add('hidden'); }
+  } else {
+    $('adminView').classList.remove('show');
+    $('shopView').style.display='';
+    $('footNote').style.display='block';
+    renderTabs(); renderItems(); updateCartBar();   // 从后台返回时刷新店面数据
+  }
+}
+window.addEventListener('hashchange', route);
+
+function init(){
+  refreshShopHead();
+  renderTabs(); renderItems();
+  route();
+  if(!location.hash) $('footNote').style.display='block';
+}
+init();
+</script>
+</body>
+</html>
